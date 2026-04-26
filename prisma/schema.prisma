@@ -10,4 +10,46 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id_users    Int      @id @default(autoincrement())
+  nama       String
+  email      String   @unique
+  password   String
+  role       String   // Isinya: 'admin', 'kasir', atau 'pelayan'
+  tgl_login  DateTime?
+  tgl_logout DateTime?
+  waktu_buat DateTime @default(now())
+}
+
+model Produk{
+  id_produk     Int  @id @default(autoincrement())
+  kategori      String  
+  nama_makanan  String
+  diskon        int?
+  harga_makanan Int
+  foto_produk   String
+}
+
+model Proses {
+id_proses      Int @id @default(autoincrement())
+id_users       Int
+id_pelayan     Int
+id_kasir       Int
+nomor_bangku   Int
+status_pesanan String
+total_harga    Int
+tgl_pesanan    DateTime
+
+}
+
+model Order {
+  id_order        Int @id @default(autoincrement())
+  id_proses       Int
+  id_produk       Int
+  jumlah_pesanan  Int
+
+  prosesID Proses  @relation("prosesID", fields: [id_proses], references: [id_proses])
 }
