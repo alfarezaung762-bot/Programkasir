@@ -10,46 +10,53 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
-  id_users    Int      @id @default(autoincrement())
+  id_users   Int       @id @default(autoincrement())
   nama       String
-  email      String   @unique
+  email      String    @unique
   password   String
-  role       String   // Isinya: 'admin', 'kasir', atau 'pelayan'
+  role       String // Isinya: 'admin', 'kasir', atau 'pelayan'
   tgl_login  DateTime?
   tgl_logout DateTime?
-  waktu_buat DateTime @default(now())
+  waktu_buat DateTime  @default(now())
+
+  proses_pelayan Proses[] @relation("pelayan")
+  proses_kasir   Proses[] @relation("kasir")
 }
 
-model Produk{
-  id_produk     Int  @id @default(autoincrement())
-  kategori      String  
+model Produk {
+  id_produk     Int     @id @default(autoincrement())
+  kategori      String
   nama_makanan  String
-  diskon        int?
+  diskon        Int?
   harga_makanan Int
   foto_produk   String
+  orders        Order[]
 }
 
 model Proses {
-id_proses      Int @id @default(autoincrement())
-id_users       Int
-id_pelayan     Int
-id_kasir       Int
-nomor_bangku   Int
-status_pesanan String
-total_harga    Int
-tgl_pesanan    DateTime
+  id_proses      Int      @id @default(autoincrement())
+  id_pelayan     Int
+  id_kasir       Int?
+  nomor_bangku   Int
+  status_pesanan String
+  total_harga    Int
+  tgl_pesanan    DateTime
 
+  pelayan User  @relation("pelayan", fields: [id_pelayan], references: [id_users])
+  kasir   User? @relation("kasir", fields: [id_kasir], references: [id_users])
+
+  orders Order[]
 }
 
 model Order {
-  id_order        Int @id @default(autoincrement())
-  id_proses       Int
-  id_produk       Int
-  jumlah_pesanan  Int
+  id_order       Int @id @default(autoincrement())
+  id_proses      Int
+  id_produk      Int
+  jumlah_pesanan Int
 
-  prosesID Proses  @relation("prosesID", fields: [id_proses], references: [id_proses])
+  proses Proses @relation(fields: [id_proses], references: [id_proses])
+  produk Produk @relation(fields: [id_produk], references: [id_produk])
 }
