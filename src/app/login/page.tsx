@@ -1,26 +1,41 @@
 "use client";
+import { useRouter } from 'next/navigation';
+import { useForm, SubmitHandler } from "react-hook-form";
 import { useState } from "react";
-export default function Login (){
-    const [nama,setNama] = useState("")
-    const [password, setPassword] = useState("");
-    function handleLogin(e){
-        e.preventDefault();
+type input = {
+  nama: string;
+  password: string;
+};
+export default function Login() {
+  const router = useRouter();
+  const [dataku, setDataku] = useState("");
+  const { register, handleSubmit, watch, formState: errors } = useForm<input>()
+
+  // 2. Fungsi ini khusus dijalankan saat tombol submit diklik
+  const onSubmit: SubmitHandler<input> = async (data) => {
+    console.log("Data saat submit:", data);
+    if (data.nama === "") {
+      return alert("Nama tidak boleh kosong");
+      router.push("/login");
     }
-    return(<div className="flex flex-col gap-4 bg-white mt-5 my-5 pt-5 py-5 text-slate-900  w-64 h-70 p-3">
+    await fetch("/api/post", {
+      method: "POST",
+      body: JSON.stringify({ title: data.nama })
+    })
+    router.push("/kasir/dashboardpesanan");
+    router.refresh();
+  };
 
-        <form onSubmit={handleLogin} className="flex flex-col gap-4">
-        <h1>ini Login page {nama}</h1>
-        <label htmlFor="nama">Nama</label>
-        <input value={nama} onChange ={(e)=> setNama(e.target.value)} id="nama" type="text" placeholder="Masukkan nama" className="border-2 rounded-x1 rounded-[5px]"></input>
-        <label htmlFor="password">password</label>
-        <input value={password} onChange ={(e)=>setPassword(e.target.value)}id="password" type="password" placeholder="masukan password 8 karakter" className="border-2 rounded-[5px]"></input>
-        <button className="bg-blue-200 hover:bg-blue-700 active:bg-red-500 active:scale-95">Submit</button>
-</form>
-
-
+  return (
+    <div>
+      <h1>InI MENU LOGIN</h1>
+      <h1>{dataku}</h1>
+      <form onSubmit={handleSubmit(onSubmit)} className="p-2 flex flex-col gap-2">
+        <input {...register("nama")} type="text" placeholder="Nama" />
+        <input {...register("password")} type="password" placeholder="Password" />
+        <button type="submit" className="bg-red-500 px-2 py-1 hover:bg-red-300 active:bg-green-500" >Login</button>
+      </form>
     </div>
-
-
-
-    )
+  )
 }
+
